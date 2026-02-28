@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>興嘉國小打字練習</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    :root { --google-blue: #4285F4; --google-red: #EA4335; --google-yellow: #FBBC05; --google-green: #34A853; --bg-color: #f8f9fa; --text-color: #3c4043; }
+    body { font-family: 'Noto Sans TC', sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 0; }
+    .navbar { background: white; padding: 15px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .brand { font-size: 20px; font-weight: 700; color: #5f6368; display: flex; align-items: center; gap: 8px; }
+    .nav-actions span { cursor: pointer; margin-left: 15px; font-size: 14px; color: #5f6368; padding: 6px 12px; border-radius: 4px; transition: 0.2s; }
+    .nav-actions span:hover { background-color: #f1f3f4; color: var(--google-blue); }
+    .container { max-width: 800px; margin: 30px auto; background: white; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 40px; min-height: 500px; }
+    .header-section { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #f1f3f4; padding-bottom: 20px; }
+    .main-title { font-size: 32px; font-weight: 700; color: #202124; margin: 0; }
+    .sub-title-en { font-size: 16px; color: #5f6368; margin-top: 5px; margin-bottom: 15px; font-weight: 500; }
+    .sub-title-tw { font-size: 22px; color: var(--google-blue); font-weight: 700; margin: 10px 0 0 0; }
+    .slogan-en { font-size: 14px; color: #80868b; margin-top: 2px; font-style: italic; }
+    .hidden { display: none !important; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; color: white; background-color: var(--google-blue); cursor: pointer; transition: background 0.2s; margin-top: 15px; }
+    .btn:hover { background-color: #3367d6; }
+    .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+    .btn-outline { background: white; color: #5f6368; border: 1px solid #dadce0; }
+    .btn-outline:hover { background: #f8f9fa; }
+    select, input[type="text"], textarea { width: 100%; padding: 12px; margin: 8px 0 20px 0; border: 1px solid #dadce0; border-radius: 6px; box-sizing: border-box; font-size: 16px; font-family: inherit; }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--google-blue); box-shadow: 0 0 0 2px rgba(66,133,244,0.2); }
+    .time-options { display: flex; gap: 10px; margin-bottom: 20px; }
+    .time-btn { flex: 1; padding: 10px; border: 1px solid #dadce0; border-radius: 6px; text-align: center; cursor: pointer; color: #5f6368; }
+    .time-btn.active { background-color: #e8f0fe; border-color: var(--google-blue); color: var(--google-blue); font-weight: bold; }
+    .typing-box { width: 100%; height: 200px; padding: 15px; border: 2px solid #eee; border-radius: 8px; font-size: 20px; line-height: 1.8; overflow-y: auto; white-space: pre-wrap; box-sizing: border-box; margin-bottom: 20px; font-family: inherit; }
+    #articleDisplay { background-color: #f9f9f9; color: #555; }
+    #typingInput { border-color: var(--google-green); resize: none; }
+    .score-board { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; text-align: center; }
+    .score-item { padding: 20px; background: #f8f9fa; border-radius: 12px; }
+    .score-val { font-size: 32px; font-weight: bold; }
+    .score-label { color: #5f6368; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f1f3f4; text-align: left; padding: 12px; color: #5f6368; }
+    td { border-bottom: 1px solid #eee; padding: 12px; }
+    .rank-1 { color: #fbbc04; font-weight: bold; }
+    .rank-2 { color: #9aa0a6; font-weight: bold; }
+    .rank-3 { color: #b87333; font-weight: bold; }
+    .admin-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+    .edit-btn { color: var(--google-blue); cursor: pointer; font-weight: bold; margin-right: 15px; }
+    .delete-btn { color: var(--google-red); cursor: pointer; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- 導覽列 -->
+  <div class="navbar">
+    <div class="brand">
+      <span class="material-icons" style="color:var(--google-blue)">keyboard</span>
+      興嘉國小打字練習
+    </div>
+    <div class="nav-actions">
+      <span onclick="goToHome()">🏠 首頁</span>
+      <span onclick="loadLeaderboard()">🏆 排行榜</span>
+      <span onclick="adminLogin()">🔧 管理員</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 1. 設定頁面 (首頁) -->
+    <div id="setupPage">
+      <div class="header-section">
+        <h1 class="main-title">興嘉國小打字練習</h1>
+        <div class="sub-title-en">Xingjia Elementary School Typing Practice</div>
+        <h3 class="sub-title-tw">從打字開始的學習力</h3>
+        <div class="slogan-en">Learning Power Starts with Typing</div>
+      </div>
+      
+      <label><b>選擇練習文章：</b></label>
+      <select id="articleSelect"><option value="">正在連接資料庫...</option></select>
+      
+      <label><b>練習時間：</b></label>
+      <div class="time-options">
+        <div class="time-btn" onclick="setTime(30)">30秒</div>
+        <div class="time-btn active" onclick="setTime(60)">1分鐘</div>
+        <div class="time-btn" onclick="setTime(120)">2分鐘</div>
+        <div class="time-btn" onclick="setTime(300)">5分鐘</div>
+      </div>
+      <button class="btn" onclick="startTest()">開始測驗</button>
+    </div>
+
+    <!-- 2. 測驗頁面 -->
+    <div id="testPage" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:24px; font-weight:bold; color:var(--google-red);">
+          <span class="material-icons" style="vertical-align:middle">timer</span>
+          <span id="timerDisplay">00:00</span>
+        </div>
+        <button class="btn-outline" style="width:auto; padding:5px 15px; margin:0;" onclick="goToHome()">放棄</button>
+      </div>
+      <div id="articleDisplay" class="typing-box"></div>
+      <textarea id="typingInput" class="typing-box" placeholder="點擊這裡開始輸入... (計時將自動開始)" spellcheck="false"></textarea>
+    </div>
+
+    <!-- 3. 結果頁面 -->
+    <div id="resultPage" class="hidden">
+      <h2 style="text-align:center; color:var(--google-green);">測驗結束！</h2>
+      <div class="score-board">
+        <div class="score-item"><div class="score-val" id="resWPM" style="color:var(--google-blue);">0</div><div class="score-label">速度 (字/分)</div></div>
+        <div class="score-item"><div class="score-val" id="resError" style="color:var(--google-red);">0%</div><div class="score-label">錯誤率</div></div>
+      </div>
+      <div id="evalMsg" style="background:#fff8e1; padding:15px; border-radius:8px; margin-bottom:20px; color:#b06000;">計算中...</div>
+      <h3 style="border-top:1px dashed #ddd; padding-top:20px;">登記成績</h3>
+      <div style="display:flex; gap:10px;">
+        <input type="text" id="userClass" placeholder="如：301">
+        <input type="text" id="userName" placeholder="姓名">
+      </div>
+      <button class="btn" id="submitBtn" onclick="submitScore()">送出並查看排行榜</button>
+    </div>
+
+    <!-- 4. 排行榜頁面 -->
+    <div id="leaderboardPage" class="hidden">
+      <h2 style="text-align:center; color:#fbbc04;">榮譽排行榜 (Top 10)</h2>
+      <table>
+        <thead><tr><th>名次</th><th>班級</th><th>姓名</th><th>速度</th><th>錯誤率</th></tr></thead>
+        <tbody id="leaderboardBody"><tr><td colspan="5" style="text-align:center;">資料載入中...</td></tr></tbody>
+      </table>
+      <button class="btn btn-outline" onclick="goToHome()">返回首頁</button>
+    </div>
+
+    <!-- 5. 管理者後台 -->
+    <div id="adminPage" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:20px;">
+        <h2>管理者後台</h2>
+        <button class="btn-outline" style="width:auto; margin:0;" onclick="goToHome()">登出</button>
+      </div>
+
+      <!-- 匯出與預設文章按鈕 -->
+      <div style="margin-bottom:30px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" style="background-color:var(--google-green); margin-top:0; flex:1;" onclick="exportData()">
+          <span class="material-icons" style="vertical-align:middle; font-size:18px;">download</span> 匯出成績 (CSV)
+        </button>
+        <button class="btn" id="importBtn" style="background-color:#fbbc04; color:#3c4043; margin-top:0; flex:1;" onclick="importDefaultArticles()">
+          <span class="material-icons" style="vertical-align:middle; font-size:18px;">library_books</span> 匯入 10 篇國小預設文章
+        </button>
+      </div>
+
+      <!-- 新增/編輯文章區塊 -->
+      <div style="margin-bottom:30px; background:#f8f9fa; padding:20px; border-radius:8px; border: 1px solid #eee;">
+        <h3 style="margin-top:0;" id="editorTitle">✏️ 新增文章</h3>
+        <input type="text" id="newTitle" placeholder="文章標題">
+        <textarea id="newContent" placeholder="文章內容 (建議去除對話引號)" style="height:100px;"></textarea>
+        <div style="display:flex; gap:10px;">
+          <button class="btn" id="addBtn" onclick="saveArticle()">新增文章</button>
+          <button class="btn btn-outline hidden" id="cancelEditBtn" onclick="cancelEdit()" style="margin-top:15px;">取消編輯</button>
+        </div>
+      </div>
+      
+      <h3>現有文章列表</h3>
+      <div id="adminArticleList">載入中...</div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // ⚠️ 必填：將你的 Google Apps Script 部署網址貼在這裡
+    // ==========================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbz1vmS9BzmhvAWIfCqsktPTjGGmDc9FmZrRjVlVbJgugwruNNTcl-sqfKmwgLSElY9DCQ/exec";
+
+    // --- 模擬資料庫 (若尚未填寫真實 API_URL，會自動進入預覽模式) ---
+    let mockArticles = [];
+    let mockLeaderboard = [];
+    const MOCK_DEFAULT_ARTICLES = [
+      { title: '春天的風景', content: '春天來了，小草從泥土裡鑽出來，樹上長出了嫩綠的葉子。公園裡開滿了五顏六色的花朵，有紅色的玫瑰、黃色的向日葵，還有白色的百合花。蝴蝶在花叢中飛來飛去，小鳥在樹枝上唱歌。天氣漸漸變暖和了，我們脫下厚厚的外套，換上輕薄的春裝。週末的時候，爸爸媽媽帶我去郊外野餐，我們在草地上奔跑放風箏，享受著溫暖的陽光和微風，春天真是一個美麗的季節。'},
+      { title: '我的好朋友', content: '我有一個好朋友，他的名字叫小明。我們從一年級開始就是同班同學。小明長得高高的，有一雙明亮的大眼睛。他非常聰明，數學成績總是班上的第一名。下課的時候，我們經常一起在操場上打籃球、捉迷藏。有一次我生病請假，小明還特地把上課的筆記借給我，讓我不會落後進度。我很開心能有小明這樣的好朋友，希望我們能一直做好朋友。'},
+      { title: '快樂的動物園', content: '今天天氣晴朗，老師帶我們去動物園玩。我們看到了脖子長長的長頸鹿，牠們正優雅地吃著樹葉。大象揮舞著長長的鼻子，好像在跟我們打招呼。猴子在樹枝間盪來盪去，調皮的模樣逗得大家哈哈大笑。我最喜歡的是企鵝，牠們走路搖搖晃晃的，排隊跳進水裡游泳的樣子超級可愛。動物園裡有好多有趣的動物，今天真是快樂的一天。'},
+      { title: '幫助做家事', content: '今天是星期天，看到媽媽每天上班還要照顧我們非常辛苦，我決定幫媽媽做家事。我先拿掃把將客廳的灰塵掃乾淨，然後用拖把把地板拖得亮晶晶的。接著，我幫忙把洗好的衣服摺整齊，放進衣櫃裡。媽媽看到我把家裡打掃得這麼乾淨，開心地摸摸我的頭，誇獎我是一個懂事的好孩子。雖然流了滿頭大汗，但是看到媽媽的笑容，我覺得一點都不辛苦。'},
+      { title: '圖書館的探險', content: '學校的圖書館就像一座寶庫，裡面藏著數不清的故事。每次借書時間一到，我就會迫不及待地跑到圖書館。我喜歡看科學百科，了解宇宙的奧秘和恐龍的故事；我也喜歡看童話故事，跟著主角一起進入神奇的魔法世界。圖書館裡很安靜，每個人都專心地看著手上的書。閱讀不僅能讓我學到新知識，還能讓我的想像力飛翔。'},
+      { title: '美味的營養午餐', content: '每天到了中午，我最期待的就是營養午餐時間。廚房的阿姨們總是會準備豐富又營養的菜色。有時候是香噴噴的滷肉飯，有時候是甜甜的咖哩雞肉，還有各種新鮮的蔬菜和熱湯。老師說，不能挑食才能長得高、長得壯。我總是把餐盤裡的食物吃得乾乾淨淨，一點都不浪費。吃飽喝足後，覺得下午的上課又充滿了精神。'},
+      { title: '有趣的體育課', content: '體育課是我最喜歡的科目之一。上課鐘聲一響，大家就在操場上集合。體育老師會先帶我們做暖身操，活動筋骨。今天我們練習踢足球，大家分成兩隊進行比賽。我在球場上努力奔跑，和隊友互相傳球。雖然最後我們沒有贏得比賽，但是大家一起流汗、一起歡呼的感覺真的很棒。運動不僅能鍛鍊身體，還能讓我們學會團隊合作。'},
+      { title: '夏天的冰淇淋', content: '夏天的太陽像一顆大火球，把大地烤得熱呼呼的。這時候，如果能吃上一支冰淇淋，那真是太幸福了！冰淇淋有好多種口味，有酸酸甜甜的草莓口味、香濃的巧克力口味，還有清爽的香草口味。我最喜歡把兩種口味的冰淇淋疊在一起吃。冰冰涼涼的感覺在嘴裡化開，瞬間就把暑氣都消除了。雖然很熱，但是有冰淇淋陪伴，夏天也變得可愛起來。'},
+      { title: '中秋節烤肉', content: '中秋節到了，我們全家一起在院子裡烤肉。爸爸負責生火，把木炭燒得紅通通的。烤肉架上擺滿了香腸、肉片、玉米和甜不辣，陣陣香味撲鼻而來，讓我忍不住猛吞口水。吃飽後，我們一邊吃著甜甜的月餅，一邊戴著柚子帽，抬頭欣賞天上又圓又亮的月亮。聽奶奶說著嫦娥奔月的故事，度過了一個溫馨又快樂的中秋夜。'},
+      { title: '神奇的太空旅行', content: '晚上睡覺時，我做了一個神奇的夢。我穿上帥氣的太空衣，坐上火箭飛向宇宙。從太空中看地球，地球就像一顆美麗的藍色玻璃彈珠。我還飛到了月球上，輕輕一跳就能跳得好高好高。在那裡，我遇到了一個友善的外星人，他請我吃會發光的星星糖果。正當我們玩得開心時，鬧鐘響了，原來這是一場夢啊！希望長大後，我真的能成為一名太空人。'}
+    ];
+
+    // --- 全域變數 ---
+    let articlesData = [];
+    let selectedTime = 60;
+    let timerInterval;
+    let timeLeft = 0;
+    let isTestRunning = false;
+    let backspaceCount = 0;
+    let currentResult = {};
+    let editingOldTitle = null; // 追蹤目前正在編輯的文章
+
+    // 核心 API 呼叫函數
+    async function apiCall(action, payload = null) {
+      // --- 預覽模式保護機制 ---
+      // 如果還沒填寫真實的 API_URL，使用 Mock API 防止 Failed to fetch 報錯崩潰
+      if (API_URL.includes("你的網址代碼")) {
+        console.warn(`[預覽模式] 執行動作: ${action}`);
+        await new Promise(r => setTimeout(r, 400)); // 模擬網路延遲
+        
+        switch(action) {
+          case 'getArticles': return mockArticles;
+          case 'verifyAdmin': return { success: true }; // 預覽模式密碼隨意
+          case 'addArticle': mockArticles.push({title: payload.title, content: payload.content}); return { success: true };
+          case 'editArticle': 
+            const idx = mockArticles.findIndex(a => a.title === payload.oldTitle);
+            if(idx !== -1) mockArticles[idx] = {title: payload.newTitle, content: payload.content};
+            return { success: true };
+          case 'deleteArticle': 
+            mockArticles = mockArticles.filter(a => a.title !== payload.title); 
+            return { success: true };
+          case 'importDefaultArticles': 
+            mockArticles = JSON.parse(JSON.stringify(MOCK_DEFAULT_ARTICLES)); 
+            return { success: true };
+          case 'saveScore':
+            mockLeaderboard.push({userClass: payload.userClass, userName: payload.userName, wpm: payload.wpm, errorRate: payload.errorRate});
+            mockLeaderboard.sort((a,b) => b.wpm !== a.wpm ? b.wpm - a.wpm : a.errorRate - b.errorRate);
+            return mockLeaderboard.slice(0, 10);
+          case 'getLeaderboard': return mockLeaderboard.slice(0, 10);
+          default: return null;
+        }
+      }
+
+      // --- 正式連線機制 ---
+      try {
+        const url = `${API_URL}?action=${action}&t=${new Date().getTime()}`;
+        const options = { method: payload ? 'POST' : 'GET' };
+        if (payload) options.body = JSON.stringify(payload); 
+        const res = await fetch(url, options);
+        return await res.json();
+      } catch (err) {
+        console.error("API Error:", err);
+        // 優化錯誤提示
+        alert("無法連線到資料庫！\n請確認：\n1. API_URL 是否已填寫您的專屬網址。\n2. GAS 部署權限是否設為「所有人」。");
+        
+        // 為了避免畫面永久停在「載入中」，這裡若失敗回傳空陣列或 null 讓 UI 可恢復
+        return null; 
+      }
+    }
+
+    // --- 頁面初始化 ---
+    window.onload = function() { fetchArticles(); };
+
+    function showSection(id) {
+      ['setupPage', 'testPage', 'resultPage', 'leaderboardPage', 'adminPage']
+        .forEach(sec => document.getElementById(sec).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function goToHome() {
+      clearInterval(timerInterval);
+      fetchArticles();
+      showSection('setupPage');
+    }
+
+    // --- 資料串接 ---
+    async function fetchArticles() {
+      const data = await apiCall("getArticles");
+      const select = document.getElementById('articleSelect');
+      select.innerHTML = "";
+
+      if(!data) {
+        select.innerHTML = "<option value=''>載入失敗，請檢查設定</option>";
+        return;
+      }
+      
+      articlesData = data;
+      
+      if (data.length === 0) {
+        select.innerHTML = "<option value=''>尚無文章，請前往管理員後台新增或匯入</option>";
+      } else {
+        data.forEach((art, index) => {
+          const option = document.createElement('option');
+          option.value = index; option.text = art.title;
+          select.appendChild(option);
+        });
+      }
+    }
+
+    // --- 測驗邏輯 ---
+    function setTime(seconds) {
+      selectedTime = seconds;
+      document.querySelectorAll('.time-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    function startTest() {
+      const articleIndex = document.getElementById('articleSelect').value;
+      if (articleIndex === "") return alert("請選擇一篇文章！如果沒有文章，請進入「🔧管理員」後台匯入文章。");
+
+      showSection('testPage');
+      document.getElementById('articleDisplay').innerText = articlesData[articleIndex].content;
+      document.getElementById('typingInput').value = "";
+      document.getElementById('typingInput').focus();
+      
+      timeLeft = selectedTime; isTestRunning = false; backspaceCount = 0;
+      updateTimerDisplay();
+      document.getElementById('typingInput').onkeydown = handleInput;
+    }
+
+    function handleInput(e) {
+      if (!isTestRunning) {
+        isTestRunning = true;
+        timerInterval = setInterval(() => {
+          timeLeft--; updateTimerDisplay();
+          if (timeLeft <= 0) endTest();
+        }, 1000);
+      }
+      if (e.key === 'Backspace') backspaceCount++;
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+      const s = (timeLeft % 60).toString().padStart(2, '0');
+      document.getElementById('timerDisplay').innerText = `${m}:${s}`;
+    }
+
+    function endTest() {
+      clearInterval(timerInterval);
+      calculateScore();
+      showSection('resultPage');
+    }
+
+    function calculateScore() {
+      const originalText = document.getElementById('articleDisplay').innerText;
+      const typedText = document.getElementById('typingInput').value;
+      const totalChars = typedText.length;
+      let errors = 0;
+      const compareLen = Math.min(originalText.length, typedText.length);
+      for (let i = 0; i < compareLen; i++) { if (originalText[i] !== typedText[i]) errors++; }
+      if (typedText.length > originalText.length) errors += (typedText.length - originalText.length);
+      
+      const totalErrors = errors + backspaceCount;
+      const wpm = Math.round(totalChars / (selectedTime / 60));
+      const errorRate = totalChars > 0 ? ((totalErrors / totalChars) * 100).toFixed(2) : 0;
+
+      document.getElementById('resWPM').innerText = wpm;
+      document.getElementById('resError').innerText = errorRate + "%";
+
+      let msg = "繼續加油！";
+      if (wpm > 20) msg = "不錯喔，已經上手了！";
+      if (wpm > 40 && errorRate < 5) msg = "太厲害了，是高手的速度！";
+      document.getElementById('evalMsg').innerText = msg;
+
+      currentResult = { wpm, errorRate, totalChars };
+    }
+
+    // --- 成績提交與排行榜 ---
+    async function submitScore() {
+      const uClass = document.getElementById('userClass').value.trim();
+      const uName = document.getElementById('userName').value.trim();
+      if (!uClass || !uName) return alert("請輸入班級與姓名！");
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true; btn.innerText = "資料傳送中...";
+
+      const newLeaderboard = await apiCall("saveScore", { userClass: uClass, userName: uName, ...currentResult });
+
+      if(newLeaderboard) {
+        renderLeaderboard(newLeaderboard);
+        showSection('leaderboardPage');
+      }
+      btn.disabled = false; btn.innerText = "送出並查看排行榜";
+    }
+
+    async function loadLeaderboard() {
+      showSection('leaderboardPage');
+      document.getElementById('leaderboardBody').innerHTML = "<tr><td colspan='5' style='text-align:center;'>資料載入中...</td></tr>";
+      const data = await apiCall("getLeaderboard");
+      if(data) renderLeaderboard(data);
+    }
+
+    function renderLeaderboard(data) {
+      const tbody = document.getElementById('leaderboardBody');
+      tbody.innerHTML = "";
+      if (!data || data.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='5' style='text-align:center'>尚無資料</td></tr>";
+        return;
+      }
+      data.forEach((row, index) => {
+        let rankClass = index === 0 ? "rank-1" : index === 1 ? "rank-2" : index === 2 ? "rank-3" : "";
+        tbody.innerHTML += `<tr><td class="${rankClass}">#${index + 1}</td><td>${row.userClass}</td><td>${row.userName}</td><td>${row.wpm}</td><td>${row.errorRate}%</td></tr>`;
+      });
+    }
+
+    // --- 管理者功能 ---
+    async function adminLogin() {
+      let password = "";
+      if (!API_URL.includes("你的網址代碼")) {
+        password = prompt("請輸入管理員密碼：");
+        if (password === null) return;
+      }
+      const res = await apiCall("verifyAdmin", { password });
+      if (res && res.success) {
+        showSection('adminPage');
+        loadAdminArticles();
+      } else {
+        alert("密碼錯誤");
+      }
+    }
+
+    async function loadAdminArticles() {
+      const listDiv = document.getElementById('adminArticleList');
+      listDiv.innerHTML = "載入中...";
+      const data = await apiCall("getArticles");
+      if(!data) {
+        listDiv.innerHTML = "無法載入文章";
+        return;
+      }
+      articlesData = data; // 同步最新資料
+      
+      listDiv.innerHTML = data.length === 0 ? "目前沒有文章" : "";
+      data.forEach(art => {
+        listDiv.innerHTML += `
+          <div class="admin-item">
+            <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${art.title}</span>
+            <div style="min-width: 100px; text-align:right;">
+              <span class="edit-btn" onclick="startEdit('${art.title}')">編輯</span>
+              <span class="delete-btn" onclick="deleteArticle('${art.title}')">刪除</span>
+            </div>
+          </div>`;
+      });
+    }
+
+    // --- 新增/編輯文章綜合功能 ---
+    function startEdit(title) {
+      const art = articlesData.find(a => a.title === title);
+      if(!art) return;
+      
+      editingOldTitle = art.title;
+      document.getElementById('newTitle').value = art.title;
+      document.getElementById('newContent').value = art.content;
+      
+      // 切換 UI 狀態
+      document.getElementById('editorTitle').innerHTML = "📝 編輯文章";
+      document.getElementById('addBtn').innerText = "儲存修改";
+      document.getElementById('addBtn').style.backgroundColor = "var(--google-blue)";
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      
+      // 滾動到編輯區塊
+      window.scrollTo({ top: document.getElementById('editorTitle').offsetTop - 80, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      editingOldTitle = null;
+      document.getElementById('newTitle').value = "";
+      document.getElementById('newContent').value = "";
+      
+      // 恢復 UI 狀態
+      document.getElementById('editorTitle').innerHTML = "✏️ 新增文章";
+      document.getElementById('addBtn').innerText = "新增文章";
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    async function saveArticle() {
+      const title = document.getElementById('newTitle').value.trim();
+      const content = document.getElementById('newContent').value.trim();
+      if (!title || !content) return alert("請輸入標題和內容");
+
+      const btn = document.getElementById('addBtn');
+      btn.innerText = "處理中...";
+      btn.disabled = true;
+
+      if (editingOldTitle) {
+        // 執行編輯
+        const res = await apiCall("editArticle", { oldTitle: editingOldTitle, newTitle: title, content: content });
+        if(res && res.success) {
+          alert("文章修改成功！");
+          cancelEdit(); // 清空並恢復狀態
+        } else {
+          alert("修改失敗：" + (res ? res.error : "未知錯誤"));
+        }
+      } else {
+        // 執行新增
+        const res = await apiCall("addArticle", { title, content });
+        if(res && res.success) {
+          alert("新增成功！");
+          document.getElementById('newTitle').value = "";
+          document.getElementById('newContent').value = "";
+        }
+      }
+      
+      btn.disabled = false;
+      btn.innerText = editingOldTitle ? "儲存修改" : "新增文章";
+      loadAdminArticles(); // 重新載入列表
+    }
+
+    async function deleteArticle(title) {
+      if (confirm(`確定要刪除文章「${title}」嗎？`)) {
+        await apiCall("deleteArticle", { title });
+        if (editingOldTitle === title) cancelEdit(); // 如果正在編輯被刪除的文章，就取消編輯
+        loadAdminArticles();
+      }
+    }
+
+    // --- 自動匯入 10 篇預設文章 ---
+    async function importDefaultArticles() {
+      if(!confirm("確定要匯入 10 篇預設文章嗎？")) return;
+      
+      const btn = document.getElementById('importBtn');
+      btn.innerText = "正在寫入資料...";
+      btn.disabled = true;
+
+      const res = await apiCall("importDefaultArticles");
+      if(res && res.success) {
+        alert("10 篇文章匯入成功！");
+        loadAdminArticles();
+      } else {
+        alert("匯入失敗，請重試。");
+      }
+      
+      btn.innerHTML = '<span class="material-icons" style="vertical-align:middle; font-size:18px;">library_books</span> 匯入 10 篇國小預設文章';
+      btn.disabled = false;
+    }
+
+    // --- 匯出資料 ---
+    function exportData() {
+      if (API_URL.includes("你的網址代碼")) {
+        alert("目前為預覽模式，無法匯出真實資料。\n請在程式碼中填寫實際的 API_URL 後再嘗試。");
+        return;
+      }
+      window.open(`${API_URL}?action=exportData`, '_blank');
+    }
+  </script>
+</body>
+</html>
